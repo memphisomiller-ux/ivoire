@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ivoire Art Cadre — Commande</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 16px 48px;
+}
+.header { text-align: center; margin-bottom: 28px; }
+.header .title { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: 1px; }
+.header .subtitle { font-size: 12px; color: #a0c4ff; margin-top: 4px; letter-spacing: 2px; text-transform: uppercase; }
+.card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255,255,255,0.13);
+  border-radius: 20px; padding: 28px 22px;
+  width: 100%; max-width: 500px;
+  box-shadow: 0 8px 40px #0005; margin-bottom: 20px;
+}
+.section-title { color: #93c5fd; font-weight: 700; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; color: #cbd5e1; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+input, select {
+  width: 100%; padding: 10px 12px;
+  background: rgba(255,255,255,0.07);
+  border: 1.5px solid rgba(255,255,255,0.12);
+  border-radius: 10px; color: #f1f5f9; font-size: 14px;
+  outline: none; font-family: inherit;
+}
+input::placeholder { color: #64748b; }
+select option { background: #16213e; color: #f1f5f9; }
+input:focus, select:focus { border-color: #3b82f6; }
+.checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.checkbox-row label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; color: #fde68a; font-size: 13px; line-height: 1.5; }
+.checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #60a5fa; margin-top: 2px; flex-shrink: 0; }
+.zone-hint { font-size: 11px; color: #94a3b8; margin-bottom: 14px; margin-left: 2px; line-height: 1.5; }
+.divider { height: 1px; background: rgba(255,255,255,0.08); margin: 18px 0; }
+.format-row { display: flex; gap: 12px; }
+.format-btn { flex: 1; padding: 10px 0; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 13px; background: rgba(255,255,255,0.08); color: #94a3b8; transition: all .2s; }
+.format-btn.active { background: linear-gradient(90deg,#3b82f6,#6366f1); color: #fff; box-shadow: 0 2px 12px #3b82f688; }
+.price-box { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); border-radius: 12px; padding: 14px 16px; margin: 4px 0 16px; }
+.price-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 3px; }
+.price-row.bold { font-size: 15px; font-weight: 800; color: #fff; }
+.price-row.accent { color: #fbbf24; }
+.price-row.depot { color: #34d399; }
+.price-sep { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+.upload-zone { border: 2px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 22px 16px; text-align: center; cursor: pointer; margin-bottom: 12px; transition: all .2s; background: rgba(255,255,255,0.03); }
+.upload-zone:hover { border-color: #60a5fa; background: rgba(96,165,250,0.06); }
+.upload-zone.complete { border-color: #34d399; background: rgba(52,211,153,0.06); }
+.upload-zone.over { border-color: #f87171; background: rgba(248,113,113,0.06); }
+.upload-zone .uz-icon { font-size: 30px; margin-bottom: 6px; }
+.upload-zone .uz-text { color: #cbd5e1; font-size: 13px; }
+.upload-zone .uz-hint { color: #64748b; font-size: 11px; margin-top: 4px; }
+.counter-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.counter-text { font-size: 13px; font-weight: 700; color: #cbd5e1; }
+.counter-text.ok { color: #34d399; }
+.counter-text.over { color: #f87171; }
+.counter-clear { font-size: 12px; color: #64748b; cursor: pointer; text-decoration: underline; }
+.progress-bar { width: 100%; height: 7px; border-radius: 6px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 14px; }
+.progress-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg,#3b82f6,#6366f1); transition: width .25s, background .25s; width: 0%; }
+.progress-fill.ok { background: linear-gradient(90deg,#34d399,#10b981); }
+.progress-fill.over { background: linear-gradient(90deg,#f87171,#ef4444); }
+.thumb-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin-bottom: 14px; }
+.thumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.05); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .rm { position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: none; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.warning-box { background: rgba(251,191,36,0.10); border: 1.5px solid rgba(251,191,36,0.35); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; color: #fde68a; font-size: 13px; line-height: 1.5; }
+.error-msg { color: #fca5a5; font-size: 12px; margin-bottom: 10px; display: none; }
+
+/* BOUTON UPLOAD */
+.upload-btn {
+  width: 100%; padding: 14px 0;
+  background: linear-gradient(90deg,#3b82f6,#6366f1);
+  color: #fff; border: none; border-radius: 12px;
+  font-weight: 800; font-size: 15px; cursor: pointer;
+  box-shadow: 0 4px 20px #3b82f666; transition: all .2s;
+  margin-bottom: 12px;
+}
+.upload-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+.upload-btn:not(:disabled):active { transform: scale(0.97); }
+
+/* STATUT UPLOAD */
+.upload-status-box {
+  display: none; border-radius: 12px; padding: 14px 16px;
+  margin-bottom: 12px; font-size: 13px; line-height: 1.6; text-align: center;
+}
+.upload-status-box.loading { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #a0c4ff; }
+.upload-status-box.success { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); color: #34d399; }
+.upload-status-box.error { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #f87171; }
+
+/* BOUTON WHATSAPP */
+.wa-btn {
+  width: 100%; padding: 14px 0;
+  background: linear-gradient(90deg,#25D366,#128C7E);
+  color: #fff; border: none; border-radius: 12px;
+  font-weight: 800; font-size: 15px; cursor: pointer;
+  box-shadow: 0 4px 20px #25D36644; transition: all .2s;
+  display: none;
+}
+.wa-btn:not(:disabled):active { transform: scale(0.97); }
+
+.footer { font-size: 11px; color: rgba(255,255,255,0.2); text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">🖼️ Ivoire Art Cadre</div>
+  <div class="subtitle">Formulaire de Commande</div>
+</div>
+
+<div class="card">
+  <div class="section-title">👤 Informations Client</div>
+  <div class="field">
+    <label>Nom complet</label>
+    <input id="nom" placeholder="Ex: Adjoua Marie" oninput="majAffichage()">
+  </div>
+  <div class="field">
+    <label>Numéro de téléphone</label>
+    <input id="tel" placeholder="+225 07 XX XX XX XX" oninput="majAffichage()">
+  </div>
+  <div class="field">
+    <label>Adresse de livraison</label>
+    <input id="adresse" placeholder="Ex: Cocody, Angré 7ème tranche" oninput="majAffichage()">
+  </div>
+  <div class="checkbox-row">
+    <label>
+      <input type="checkbox" id="zoneSpeciale" onchange="majAffichage()">
+      Cochez cette case si vous habitez dans l'une de ces zones ou à l'intérieur du pays
+    </label>
+  </div>
+  <div class="zone-hint">📍 Marcory · Koumassi · Anyama · Port-Bouët · Gonzagueville · Hors Abidjan</div>
+
+  <div class="divider"></div>
+  <div class="section-title">📸 Votre Commande</div>
+
+  <div class="field">
+    <label>Format</label>
+    <div class="format-row">
+      <button type="button" id="btn-petit" class="format-btn active" onclick="choisirFormat('petit')">📌 Petit format (9x6cm)</button>
+      <button type="button" id="btn-grand" class="format-btn" onclick="choisirFormat('grand')">📌 Grand format (13x8cm)</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Choisissez le nombre de photos que vous souhaitez</label>
+    <select id="nbPhotos" onchange="reinitPhotos(); majAffichage();"></select>
+  </div>
+
+  <div class="warning-box">
+    ⚠️ Le bouton reste bloqué tant que vous n'avez pas uploadé le nombre exact de photos choisi ci-dessus.
+  </div>
+
+  <div class="field">
+    <label>📤 Uploadez vos <span id="nbReqLabel">—</span> photos ici</label>
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="uz-icon">📷</div>
+      <div class="uz-text">Appuyez pour choisir vos photos</div>
+      <div class="uz-hint">JPG, PNG acceptés</div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none" onchange="ajouterFichiers(this.files)">
+    </div>
+    <div class="counter-row">
+      <span class="counter-text" id="counterText">0 / — photos</span>
+      <span class="counter-clear" onclick="reinitPhotos(); majAffichage()">Tout effacer</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="thumb-grid" id="thumbGrid"></div>
+  </div>
+
+  <div class="price-box">
+    <div class="price-row"><span>💰 Produit</span><span id="prixProduit">—</span></div>
+    <div class="price-row"><span>🚚 Livraison</span><span id="prixLivraison">—</span></div>
+    <div class="price-sep"></div>
+    <div class="price-row bold"><span>💳 Total</span><span id="prixTotal">—</span></div>
+    <div class="price-row depot"><span>✅ Dépôt de confirmation</span><span id="depotLabel">—</span></div>
+    <div class="price-row accent"><span>🔖 Code Photo</span><span id="codePhoto">—</span></div>
+  </div>
+
+  <div class="error-msg" id="errMsg">⚠️ Merci de remplir votre nom et votre numéro de téléphone.</div>
+
+  <!-- BOUTON 1 : Envoyer les photos -->
+  <button type="button" class="upload-btn" id="uploadBtn" onclick="envoyerPhotos()" disabled>
+    📤 Envoyer mes photos (0 / —)
+  </button>
+
+  <!-- Statut upload -->
+  <div class="upload-status-box" id="uploadStatusBox"></div>
+
+  <!-- BOUTON 2 : Valider la commande (visible uniquement après upload réussi) -->
+  <button type="button" class="wa-btn" id="waBtn" onclick="validerCommande()">
+    📲 Valider ma commande sur WhatsApp
+  </button>
+</div>
+
+<div class="footer">Ivoire Art Cadre © 2026 — Tous droits réservés</div>
+
+<script>
+// ========== CONFIG ==========
+const NUMERO_WA    = "2250103030850";
+const FORMSPREE_ID = "VOTRE_ID_FORMSPREE";
+// ⚠️ Remplace par ton nouveau token Dropbox après l'avoir régénéré
+const DROPBOX_TOKEN = "sl.u.AGnIB_xsbIHsx_dyXPS2B8iF6od3K5ooIKEnZCIC4vGTIsNa32xC55droyNONsEb7S3wLP2RpFzdkuMGyOJYiwvTJXjVd4SG6s-VDYl6TC5JyuhXrsPGgznjLwww9WlpaUKzfyrMxqEU0JQiFDlFipev8TpK71ZFsT4yBQjhpPcLvji6jVGYqK-6XIaDROFo0QCLTciZ9q8AZV1KrMBYXi2vB-tMxkYdZP1MlXWcX4zS9gVXUDYyFLxK9cRb3RtT175TL3om4zdojxuVHSSluvVVU4JcLDCbDVvJyBJiwM8ijX2Ul63Or7x7msReLaaKBJx_ytxFfcYRsfurKlC6Zne3M1ZxonYSWD2XMAtra58GP73l2XzlMg6ta_BL2SbLcYZlrnOx26qNf9aNmflRA2BPrfJv-IM81OQza6fiNPjUR9gOpmwhIumEqirKw3jOQqBFYSxZx54fUkKfgmNdc4zrGzTxn9j2n63lYK3Y6P9WiZItSK5VAEpoAo3s4MIhHNuG3xSuwqbK7e6LQpOrcMEpmQAqbE3DEX62T5IpSn4Dz9MScGdUxYM_kH7MPXMUfn4iz8lKVQg8RQ447TESLdZhYxQ0sgaxsXtIFpFvvStW_UUEKUDpZMgrRyJqWDK_gPeqJkNgrXxaNghzeMUVyYgwm0MLHKzL_uFoeQy00DpwXtcQVxwiWAKMzu_mVzGEaakJLDs_6bSouRZcWKA40Md4Y86JRnUWg0_uI-04Z1JnIlXSmrsAsulLBgn9MKjjDH5wXtirM3L8pprA6ephpYRP83v31vqe9rvQz-eVkHYLoux89hpFwpu7mKgHGM3fpby6Z7-mFpshSrprHMXZqylkcLh_R0wc_a4puR5N-7RVNDqNwnUJsTKz-mW6o_xNsmsUkk_bE58rNkA_WD0Xj5h0VE14zv2LK1e3uaeXqfeUphkBX7QLKSRYo_c9XytgIHBTf7fYyrD62ENmeoh97Y4J8u7JN2DwTH79drNCDU0sMsZFf92Abe2t2G_aZG9AaY_q51purgs1FoTb0_wc7tsXIbZGouohBAEmn8vai4e9dupymPov1e5zPTaHSB1Jx8xTw4k8L_wkEQTv2kjgEy1KcCKgjc0DfHehK3K-h93QtkDM16VLYjKpvlJae7Dn3531JfzfjI-AQBmziKNTD9QQYKLhfvytJSjXFcAWgCXn3HJ9L7wOmpG4o_ER9EKG4-Q-vukN_KIE-X7MHb4GFlQqtka1h8476cm3mQ_CFw-Q-W_meDfEZOC_6-7MT6XdodqFa-eD-kvQcwNqDIukzg4GGByFON5aHk6ShNpjMb6EU5cFdrC4_IVpcEHyOftHSDw";
+const DROPBOX_FOLDER = "/Commandes IAC";
+
+const WAVE_1000 = "https://pay.wave.com/m/M_ci_3GuVV66t4mYf/c/ci/?amount=1000";
+const WAVE_2000 = "https://pay.wave.com/m/M_ci_3GuVV66t4mYf/c/ci/?amount=2000";
+const OM_1000   = "https://multi.app.orange-money.com/app/v1/kapptivate/qrcode/odyssee/?id=codgen101-6400946b8fa141a8ad4feccf7fbd9ae7&v=1&amount=1000";
+const OM_2000   = "https://multi.app.orange-money.com/app/v1/kapptivate/qrcode/odyssee/?id=codgen101-6400946b8fa141a8ad4feccf7fbd9ae7&v=1&amount=2000";
+
+const PETIT = [
+  [32,3000],[48,4500],[64,6000],[80,7000],[96,8500],[112,10000],
+  [128,11500],[144,13000],[160,14500],[176,16000],[192,17500],[208,19000]
+];
+const GRAND = [
+  [16,2500],[32,4000],[48,5500],[64,7000],[80,8000],[96,10000],
+  [112,12500],[128,13500],[144,15000],[160,16500],[176,18000],[192,19500],[208,21000]
+];
+
+let formatActuel = "petit";
+let photos = [];
+let photosEnvoyees = false;
+
+function fcfa(n){ return n.toLocaleString("fr-FR") + " FCFA"; }
+
+function remplirSelect(){
+  const sel = document.getElementById("nbPhotos");
+  const cat = formatActuel === "petit" ? PETIT : GRAND;
+  sel.innerHTML = "";
+  cat.forEach(([n,p]) => {
+    const o = document.createElement("option");
+    o.value = n; o.textContent = n + " photos — " + fcfa(p);
+    sel.appendChild(o);
+  });
+}
+
+function choisirFormat(f){
+  formatActuel = f;
+  document.getElementById("btn-petit").classList.toggle("active", f==="petit");
+  document.getElementById("btn-grand").classList.toggle("active", f==="grand");
+  remplirSelect(); reinitPhotos(); majAffichage();
+}
+
+function reinitPhotos(){
+  photos = []; photosEnvoyees = false;
+  document.getElementById("fileInput").value = "";
+  document.getElementById("waBtn").style.display = "none";
+  document.getElementById("uploadStatusBox").style.display = "none";
+  renderThumbs();
+}
+
+function getPrix(){
+  const nb = Number(document.getElementById("nbPhotos").value);
+  const cat = formatActuel === "petit" ? PETIT : GRAND;
+  const r = cat.find(([n]) => n===nb);
+  return r ? r[1] : 0;
+}
+function getLivraison(){ return document.getElementById("zoneSpeciale").checked ? 2000 : 1500; }
+function getDepot(tot){ return tot <= 10000 ? 1000 : 2000; }
+function getCode(){
+  const tel = document.getElementById("tel").value.replace(/\D/g,"");
+  if(tel.length < 4) return "—";
+  const nb = Number(document.getElementById("nbPhotos").value);
+  const div = formatActuel === "petit" ? 16 : 8;
+  return Math.round(nb/div) + "-" + tel.slice(-4);
+}
+
+function majAffichage(){
+  // Reset si le client change la commande après upload
+  if(photosEnvoyees){ reinitPhotos(); }
+
+  const nb   = document.getElementById("nbPhotos").value;
+  const prix = getPrix();
+  const liv  = getLivraison();
+  const tot  = prix + liv;
+  const dep  = getDepot(tot);
+
+  document.getElementById("prixProduit").textContent   = fcfa(prix);
+  document.getElementById("prixLivraison").textContent = fcfa(liv);
+  document.getElementById("prixTotal").textContent     = fcfa(tot);
+  document.getElementById("depotLabel").textContent    = fcfa(dep);
+  document.getElementById("codePhoto").textContent     = getCode();
+  document.getElementById("nbReqLabel").textContent    = nb;
+  majCompteur();
+}
+
+function majCompteur(){
+  const requis = Number(document.getElementById("nbPhotos").value);
+  const actuel = photos.length;
+  const nom = document.getElementById("nom").value.trim();
+  const tel = document.getElementById("tel").value.trim();
+  const ct  = document.getElementById("counterText");
+  const pf  = document.getElementById("progressFill");
+  const uz  = document.getElementById("uploadZone");
+  const ub  = document.getElementById("uploadBtn");
+
+  ct.textContent = actuel + " / " + requis + " photos";
+  ct.className = "counter-text"+(actuel===requis?" ok":actuel>requis?" over":"");
+  pf.style.width = Math.min(100,(actuel/requis)*100)+"%";
+  pf.className = "progress-fill"+(actuel===requis?" ok":actuel>requis?" over":"");
+  uz.className = "upload-zone"+(actuel===requis?" complete":actuel>requis?" over":"");
+
+  const pret = (actuel === requis && !!nom && !!tel);
+  ub.disabled = !pret;
+  ub.textContent = "📤 Envoyer mes photos (" + actuel + " / " + requis + ")";
+}
+
+function ajouterFichiers(files){
+  const requis = Number(document.getElementById("nbPhotos").value);
+  for(let i=0; i<files.length; i++){
+    if(photos.length >= requis) break;
+    const f = files[i];
+    if(!f.type.startsWith("image/")) continue;
+    const reader = new FileReader();
+    reader.onload = e => { photos.push({file:f, url:e.target.result}); renderThumbs(); majCompteur(); };
+    reader.readAsDataURL(f);
+  }
+  document.getElementById("fileInput").value = "";
+}
+
+function supprimerPhoto(i){ photos.splice(i,1); renderThumbs(); majCompteur(); }
+
+function renderThumbs(){
+  const g = document.getElementById("thumbGrid");
+  g.innerHTML = "";
+  photos.forEach((p,i) => {
+    const d = document.createElement("div");
+    d.className = "thumb";
+    d.innerHTML = '<img src="'+p.url+'"><button class="rm" onclick="supprimerPhoto('+i+')">✕</button>';
+    g.appendChild(d);
+  });
+}
+
+function setStatus(type, msg){
+  const box = document.getElementById("uploadStatusBox");
+  box.className = "upload-status-box " + type;
+  box.innerHTML = msg;
+  box.style.display = "block";
+}
+
+async function uploaderFichierDropbox(file, cheminDossier){
+  const chemin = cheminDossier + "/" + file.name;
+  const res = await fetch("https://content.dropboxapi.com/2/files/upload", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + DROPBOX_TOKEN,
+      "Dropbox-API-Arg": JSON.stringify({ path: chemin, mode: "add", autorename: true, mute: false }),
+      "Content-Type": "application/octet-stream"
+    },
+    body: file
+  });
+  if(!res.ok) throw new Error("Échec upload: " + file.name);
+  return await res.json();
+}
+
+async function envoyerPhotos(){
+  const nom = document.getElementById("nom").value.trim();
+  const tel = document.getElementById("tel").value.trim();
+  if(!nom || !tel){ document.getElementById("errMsg").style.display="block"; return; }
+  document.getElementById("errMsg").style.display = "none";
+
+  const code = getCode();
+  const dossier = DROPBOX_FOLDER + "/" + nom.replace(/[^a-zA-Z0-9]/g,"_") + "_" + code;
+
+  document.getElementById("uploadBtn").disabled = true;
+  setStatus("loading", "⏳ Envoi en cours... 0 / " + photos.length + " photos");
+
+  try {
+    for(let i=0; i<photos.length; i++){
+      setStatus("loading", "⏳ Envoi en cours... " + (i+1) + " / " + photos.length + " photos");
+      await uploaderFichierDropbox(photos[i].file, dossier);
+    }
+
+    photosEnvoyees = true;
+    setStatus("success", "✅ " + photos.length + " photos envoyées avec succès !<br>Cliquez sur le bouton vert pour valider votre commande.");
+    document.getElementById("waBtn").style.display = "block";
+    document.getElementById("waBtn").scrollIntoView({behavior:"smooth", block:"center"});
+
+    // Email silencieux
+    try {
+      const nb  = document.getElementById("nbPhotos").value;
+      const adr = document.getElementById("adresse").value.trim();
+      const fmt = formatActuel==="petit" ? "Petit format (9x6cm)" : "Grand format (13x8cm)";
+      const tot = getPrix() + getLivraison();
+      const dep = getDepot(tot);
+      await fetch("https://formspree.io/f/" + FORMSPREE_ID, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body: JSON.stringify({ nom, telephone:tel, adresse:adr, format:fmt, nbPhotos:nb, codePhoto:code, total:fcfa(tot), depot:fcfa(dep), _subject:"🆕 Nouvelle commande IAC — " + nom + " [" + code + "]" })
+      });
+    } catch(e){}
+
+  } catch(err){
+    setStatus("error", "❌ Erreur lors de l'envoi des photos. Vérifiez votre connexion et réessayez.");
+    document.getElementById("uploadBtn").disabled = false;
+  }
+}
+
+function validerCommande(){
+  const nom  = document.getElementById("nom").value.trim();
+  const tel  = document.getElementById("tel").value.trim();
+  const adr  = document.getElementById("adresse").value.trim() || "—";
+  const nb   = document.getElementById("nbPhotos").value;
+  const fmt  = formatActuel==="petit" ? "Petit format (9x6cm)" : "Grand format (13x8cm)";
+  const prix = getPrix();
+  const liv  = getLivraison();
+  const tot  = prix + liv;
+  const dep  = getDepot(tot);
+  const code = getCode();
+  const waveLien = dep===1000 ? WAVE_1000 : WAVE_2000;
+  const omLien   = dep===1000 ? OM_1000   : OM_2000;
+
+  const msg =
+    "📦 COMMANDE — Ivoire Art Cadre\n" +
+    "━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "👤 Client : " + nom + "\n" +
+    "📸 " + nb + " Photos Polaroïds Autocollants Adhésifs\n" +
+    "📏 Format : " + fmt + "\n" +
+    "📞 Téléphone : " + tel + "\n" +
+    "🔖 Code Photo : " + code + "\n" +
+    "📍 Adresse : " + adr + "\n" +
+    "━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "💰 Produit : " + fcfa(prix) + "\n" +
+    "🚚 Livraison : " + fcfa(liv) + "\n" +
+    "💳 Total : " + fcfa(tot) + "\n" +
+    "━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "✅ Nous avons bien reçu vos " + nb + " photos !\n\n" +
+    "Pour lancer la production, veuillez effectuer un dépôt de confirmation de " + fcfa(dep) + " :\n\n" +
+    "💛 Wave : " + waveLien + "\n\n" +
+    "🟠 Orange Money : " + omLien + "\n\n" +
+    "Après paiement, envoyez-nous la capture d'écran en réponse à ce message avec votre code *" + code + "* en référence.\n\n" +
+    "Solde de " + fcfa(tot - dep) + " payé à la livraison 🚚\n\n" +
+    "🙏 Merci pour votre confiance — L'équipe Ivoire Art Cadre";
+
+  window.open("https://wa.me/" + NUMERO_WA + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+// Init
+remplirSelect();
+majAffichage();
+renderThumbs();
+</script>
+</body>
+</html>
